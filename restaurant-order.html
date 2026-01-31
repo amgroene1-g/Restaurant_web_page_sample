@@ -1,0 +1,626 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Restaurant Order & Pay</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            overflow: hidden;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+
+        .header h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+        }
+
+        .header p {
+            font-size: 1.1em;
+            opacity: 0.9;
+        }
+
+        .content {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 0;
+        }
+
+        .menu-section {
+            padding: 40px 30px;
+        }
+
+        .section-title {
+            font-size: 2em;
+            color: #333;
+            margin-bottom: 25px;
+            padding-bottom: 15px;
+            border-bottom: 3px solid #667eea;
+        }
+
+        .items-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .item-card {
+            border: 2px solid #e0e0e0;
+            border-radius: 15px;
+            padding: 20px;
+            transition: all 0.3s ease;
+            cursor: pointer;
+            position: relative;
+        }
+
+        .item-card:hover {
+            border-color: #667eea;
+            transform: translateY(-5px);
+            box-shadow: 0 10px 25px rgba(102, 126, 234, 0.2);
+        }
+
+        .item-card.selected {
+            border-color: #667eea;
+            background: linear-gradient(135deg, rgba(102, 126, 234, 0.1) 0%, rgba(118, 75, 162, 0.1) 100%);
+        }
+
+        .item-name {
+            font-size: 1.3em;
+            font-weight: 600;
+            color: #333;
+            margin-bottom: 8px;
+        }
+
+        .item-description {
+            font-size: 0.9em;
+            color: #666;
+            margin-bottom: 12px;
+            line-height: 1.4;
+        }
+
+        .item-price {
+            font-size: 1.2em;
+            color: #667eea;
+            font-weight: 700;
+        }
+
+        .quantity-controls {
+            display: none;
+            align-items: center;
+            gap: 15px;
+            margin-top: 15px;
+            padding-top: 15px;
+            border-top: 1px solid #e0e0e0;
+        }
+
+        .item-card.selected .quantity-controls {
+            display: flex;
+        }
+
+        .quantity-btn {
+            background: #667eea;
+            color: white;
+            border: none;
+            width: 35px;
+            height: 35px;
+            border-radius: 50%;
+            font-size: 1.2em;
+            cursor: pointer;
+            transition: background 0.3s;
+        }
+
+        .quantity-btn:hover {
+            background: #5568d3;
+        }
+
+        .quantity-display {
+            font-size: 1.2em;
+            font-weight: 600;
+            min-width: 30px;
+            text-align: center;
+        }
+
+        .cart-section {
+            background: #f8f9fa;
+            padding: 40px 30px;
+            border-top: 3px solid #e0e0e0;
+        }
+
+        .cart-items {
+            margin-bottom: 25px;
+        }
+
+        .cart-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 15px;
+            background: white;
+            border-radius: 10px;
+            margin-bottom: 10px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+        }
+
+        .cart-item-info {
+            flex: 1;
+        }
+
+        .cart-item-name {
+            font-weight: 600;
+            color: #333;
+            margin-bottom: 5px;
+        }
+
+        .cart-item-quantity {
+            color: #666;
+            font-size: 0.9em;
+        }
+
+        .cart-item-price {
+            font-size: 1.1em;
+            font-weight: 700;
+            color: #667eea;
+        }
+
+        .cart-total {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 20px;
+            background: white;
+            border-radius: 10px;
+            margin-bottom: 25px;
+            font-size: 1.5em;
+            font-weight: 700;
+        }
+
+        .checkout-btn {
+            width: 100%;
+            padding: 18px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 12px;
+            font-size: 1.3em;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+        }
+
+        .checkout-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(102, 126, 234, 0.5);
+        }
+
+        .checkout-btn:disabled {
+            background: #ccc;
+            cursor: not-allowed;
+            box-shadow: none;
+            transform: none;
+        }
+
+        .empty-cart {
+            text-align: center;
+            padding: 40px;
+            color: #999;
+            font-size: 1.1em;
+        }
+
+        .payment-modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.7);
+            z-index: 1000;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        .payment-modal.active {
+            display: flex;
+        }
+
+        .payment-content {
+            background: white;
+            border-radius: 20px;
+            padding: 40px;
+            max-width: 500px;
+            width: 100%;
+            max-height: 90vh;
+            overflow-y: auto;
+        }
+
+        .payment-header {
+            font-size: 2em;
+            margin-bottom: 25px;
+            text-align: center;
+            color: #333;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: #333;
+        }
+
+        .form-group input {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 1em;
+            transition: border-color 0.3s;
+        }
+
+        .form-group input:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        .payment-buttons {
+            display: flex;
+            gap: 15px;
+            margin-top: 30px;
+        }
+
+        .btn {
+            flex: 1;
+            padding: 15px;
+            border: none;
+            border-radius: 10px;
+            font-size: 1.1em;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+        }
+
+        .btn-secondary {
+            background: #e0e0e0;
+            color: #333;
+        }
+
+        .btn-secondary:hover {
+            background: #d0d0d0;
+        }
+
+        .success-message {
+            display: none;
+            text-align: center;
+            padding: 40px;
+        }
+
+        .success-message.active {
+            display: block;
+        }
+
+        .success-icon {
+            font-size: 4em;
+            margin-bottom: 20px;
+        }
+
+        .success-text {
+            font-size: 1.5em;
+            color: #333;
+            margin-bottom: 10px;
+        }
+
+        .success-subtext {
+            color: #666;
+            margin-bottom: 25px;
+        }
+
+        @media (max-width: 768px) {
+            .header h1 {
+                font-size: 2em;
+            }
+
+            .section-title {
+                font-size: 1.6em;
+            }
+
+            .items-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .payment-buttons {
+                flex-direction: column;
+            }
+        }
+
+        @media (min-width: 1024px) {
+            .content {
+                grid-template-columns: 2fr 1fr;
+            }
+
+            .menu-section {
+                border-right: 3px solid #e0e0e0;
+            }
+
+            .cart-section {
+                border-top: none;
+                position: sticky;
+                top: 0;
+                max-height: 100vh;
+                overflow-y: auto;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🍽️ Delicious Bites</h1>
+            <p>Order your favorites and pay securely online</p>
+        </div>
+
+        <div class="content">
+            <div class="menu-section">
+                <div class="section-title">🍔 Food</div>
+                <div class="items-grid" id="foodGrid"></div>
+
+                <div class="section-title">🍹 Drinks</div>
+                <div class="items-grid" id="drinksGrid"></div>
+
+                <div class="section-title">🍰 Desserts</div>
+                <div class="items-grid" id="dessertsGrid"></div>
+            </div>
+
+            <div class="cart-section">
+                <div class="section-title">🛒 Your Order</div>
+                <div id="cartContent">
+                    <div class="empty-cart">Your cart is empty. Start adding items!</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="payment-modal" id="paymentModal">
+        <div class="payment-content">
+            <div id="paymentForm">
+                <h2 class="payment-header">Payment Details</h2>
+                <form id="checkoutForm">
+                    <div class="form-group">
+                        <label for="cardName">Cardholder Name</label>
+                        <input type="text" id="cardName" required placeholder="John Doe">
+                    </div>
+                    <div class="form-group">
+                        <label for="cardNumber">Card Number</label>
+                        <input type="text" id="cardNumber" required placeholder="1234 5678 9012 3456" maxlength="19">
+                    </div>
+                    <div class="form-group">
+                        <label for="expiry">Expiry Date</label>
+                        <input type="text" id="expiry" required placeholder="MM/YY" maxlength="5">
+                    </div>
+                    <div class="form-group">
+                        <label for="cvv">CVV</label>
+                        <input type="text" id="cvv" required placeholder="123" maxlength="3">
+                    </div>
+                    <div class="payment-buttons">
+                        <button type="button" class="btn btn-secondary" onclick="closePayment()">Cancel</button>
+                        <button type="submit" class="btn btn-primary">Pay Now</button>
+                    </div>
+                </form>
+            </div>
+            <div class="success-message" id="successMessage">
+                <div class="success-icon">✅</div>
+                <div class="success-text">Payment Successful!</div>
+                <div class="success-subtext">Your order has been confirmed and will be prepared shortly.</div>
+                <button class="btn btn-primary" onclick="resetOrder()">Place Another Order</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const menuData = {
+            food: [
+                { id: 'f1', name: 'Classic Burger', description: 'Juicy beef patty with lettuce, tomato, and special sauce', price: 12.99 },
+                { id: 'f2', name: 'Margherita Pizza', description: 'Fresh mozzarella, basil, and tomato sauce', price: 14.99 },
+                { id: 'f3', name: 'Caesar Salad', description: 'Crisp romaine, parmesan, croutons, and Caesar dressing', price: 9.99 },
+                { id: 'f4', name: 'Grilled Chicken Sandwich', description: 'Tender chicken breast with avocado and chipotle mayo', price: 11.99 },
+                { id: 'f5', name: 'Fish & Chips', description: 'Beer-battered cod with crispy fries', price: 15.99 },
+                { id: 'f6', name: 'Vegetable Stir Fry', description: 'Fresh vegetables in garlic ginger sauce with rice', price: 10.99 }
+            ],
+            drinks: [
+                { id: 'd1', name: 'Classic Lemonade', description: 'Freshly squeezed lemons with a hint of mint', price: 3.99 },
+                { id: 'd2', name: 'Iced Coffee', description: 'Cold brew with your choice of milk', price: 4.49 },
+                { id: 'd3', name: 'Mango Smoothie', description: 'Tropical mango blended with yogurt', price: 5.99 },
+                { id: 'd4', name: 'Sparkling Water', description: 'Refreshing carbonated mineral water', price: 2.99 },
+                { id: 'd5', name: 'Green Tea', description: 'Organic Japanese green tea', price: 3.49 },
+                { id: 'd6', name: 'Fresh Orange Juice', description: 'Squeezed to order', price: 4.99 }
+            ],
+            desserts: [
+                { id: 'ds1', name: 'Chocolate Lava Cake', description: 'Warm chocolate cake with molten center', price: 7.99 },
+                { id: 'ds2', name: 'New York Cheesecake', description: 'Classic creamy cheesecake with berry compote', price: 6.99 },
+                { id: 'ds3', name: 'Tiramisu', description: 'Italian coffee-flavored dessert', price: 7.49 },
+                { id: 'ds4', name: 'Ice Cream Sundae', description: 'Three scoops with toppings of your choice', price: 5.99 },
+                { id: 'ds5', name: 'Apple Pie', description: 'Homemade with vanilla ice cream', price: 6.49 },
+                { id: 'ds6', name: 'Brownie Delight', description: 'Fudgy brownie with whipped cream', price: 5.49 }
+            ]
+        };
+
+        let cart = {};
+
+        function renderMenu() {
+            renderCategory('food', 'foodGrid');
+            renderCategory('drinks', 'drinksGrid');
+            renderCategory('desserts', 'dessertsGrid');
+        }
+
+        function renderCategory(category, gridId) {
+            const grid = document.getElementById(gridId);
+            grid.innerHTML = menuData[category].map(item => `
+                <div class="item-card" id="card-${item.id}" onclick="toggleItem('${item.id}')">
+                    <div class="item-name">${item.name}</div>
+                    <div class="item-description">${item.description}</div>
+                    <div class="item-price">$${item.price.toFixed(2)}</div>
+                    <div class="quantity-controls">
+                        <button class="quantity-btn" onclick="event.stopPropagation(); changeQuantity('${item.id}', -1)">−</button>
+                        <span class="quantity-display" id="qty-${item.id}">1</span>
+                        <button class="quantity-btn" onclick="event.stopPropagation(); changeQuantity('${item.id}', 1)">+</button>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function toggleItem(itemId) {
+            const card = document.getElementById(`card-${itemId}`);
+            if (cart[itemId]) {
+                delete cart[itemId];
+                card.classList.remove('selected');
+            } else {
+                cart[itemId] = { quantity: 1 };
+                card.classList.add('selected');
+                document.getElementById(`qty-${itemId}`).textContent = '1';
+            }
+            updateCart();
+        }
+
+        function changeQuantity(itemId, delta) {
+            if (cart[itemId]) {
+                cart[itemId].quantity = Math.max(1, cart[itemId].quantity + delta);
+                document.getElementById(`qty-${itemId}`).textContent = cart[itemId].quantity;
+                updateCart();
+            }
+        }
+
+        function getItemData(itemId) {
+            for (let category in menuData) {
+                const item = menuData[category].find(i => i.id === itemId);
+                if (item) return item;
+            }
+            return null;
+        }
+
+        function updateCart() {
+            const cartContent = document.getElementById('cartContent');
+            const cartItems = Object.keys(cart);
+
+            if (cartItems.length === 0) {
+                cartContent.innerHTML = '<div class="empty-cart">Your cart is empty. Start adding items!</div>';
+                return;
+            }
+
+            let total = 0;
+            const itemsHTML = cartItems.map(itemId => {
+                const item = getItemData(itemId);
+                const itemTotal = item.price * cart[itemId].quantity;
+                total += itemTotal;
+                return `
+                    <div class="cart-item">
+                        <div class="cart-item-info">
+                            <div class="cart-item-name">${item.name}</div>
+                            <div class="cart-item-quantity">Quantity: ${cart[itemId].quantity}</div>
+                        </div>
+                        <div class="cart-item-price">$${itemTotal.toFixed(2)}</div>
+                    </div>
+                `;
+            }).join('');
+
+            cartContent.innerHTML = `
+                <div class="cart-items">${itemsHTML}</div>
+                <div class="cart-total">
+                    <span>Total:</span>
+                    <span>$${total.toFixed(2)}</span>
+                </div>
+                <button class="checkout-btn" onclick="openPayment()">Proceed to Checkout</button>
+            `;
+        }
+
+        function openPayment() {
+            document.getElementById('paymentModal').classList.add('active');
+            document.body.style.overflow = 'hidden';
+        }
+
+        function closePayment() {
+            document.getElementById('paymentModal').classList.remove('active');
+            document.body.style.overflow = 'auto';
+        }
+
+        function resetOrder() {
+            cart = {};
+            document.querySelectorAll('.item-card').forEach(card => {
+                card.classList.remove('selected');
+            });
+            updateCart();
+            closePayment();
+            document.getElementById('paymentForm').style.display = 'block';
+            document.getElementById('successMessage').classList.remove('active');
+            document.getElementById('checkoutForm').reset();
+        }
+
+        document.getElementById('checkoutForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            document.getElementById('paymentForm').style.display = 'none';
+            document.getElementById('successMessage').classList.add('active');
+        });
+
+        // Format card number input
+        document.getElementById('cardNumber').addEventListener('input', function(e) {
+            let value = e.target.value.replace(/\s/g, '');
+            let formattedValue = value.match(/.{1,4}/g)?.join(' ') || value;
+            e.target.value = formattedValue;
+        });
+
+        // Format expiry date
+        document.getElementById('expiry').addEventListener('input', function(e) {
+            let value = e.target.value.replace(/\D/g, '');
+            if (value.length >= 2) {
+                value = value.slice(0, 2) + '/' + value.slice(2, 4);
+            }
+            e.target.value = value;
+        });
+
+        // Only allow numbers in CVV
+        document.getElementById('cvv').addEventListener('input', function(e) {
+            e.target.value = e.target.value.replace(/\D/g, '');
+        });
+
+        renderMenu();
+    </script>
+</body>
+</html>
